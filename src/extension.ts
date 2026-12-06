@@ -7,6 +7,7 @@ import * as os from 'os';
 import * as zlib from 'zlib';
 import * as tar from 'tar-fs';
 import * as fs from 'fs';
+import { pipeline } from 'stream';
 import * as redirects from 'follow-redirects';
 
 let client: lspclient.LanguageClient;
@@ -137,11 +138,15 @@ function downloadLangserver(context: vscode.ExtensionContext, callback: any) {
 
 
 	redirects.https.get(url, function (response) {
-		let stream = response
-			.pipe(zlib.createGunzip())
-			.pipe(tar.extract(installPath));
+		// `pipe` does not forward errors between stages, so a failed response or
+		// a corrupt gzip stream would be an uncaught exception; `pipeline` does.
+		pipeline(response, zlib.createGunzip(), tar.extract(installPath), function (err) {
+			if (err) {
+				console.log("Failed to download langserver:");
+				console.log(err);
+				return;
+			}
 
-		stream.on('finish', function () {
 			if (fs.existsSync(langserverDownloadPath(context))) {
 				console.log("Sucessfully downloaded langserver");
 				callback(context);
@@ -149,11 +154,6 @@ function downloadLangserver(context: vscode.ExtensionContext, callback: any) {
 				console.log("Failed to download langserver for unknown reason");
 			}
 		});
-
-		stream.on('error', function (err) {
-			console.log("Failed to download langserver:");
-			console.log(err);
-		})
 	});
 }
 
