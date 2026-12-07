@@ -19,7 +19,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.x"
-      - run: yarn global add vsce
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - run: yarn global add vsce # zizmor: ignore[adhoc-packages]
       - run: make
       - run: git diff --exit-code
