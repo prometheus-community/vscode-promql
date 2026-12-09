@@ -113,6 +113,6 @@
 		"vsce": "^2.15.0",
 		"vscode-test": "^1.6.1",
 		"webpack": "^5.113.0",
-		"webpack-cli": "^7.2.3"
+		"webpack-cli": "^7.3.1"
 	}
 }
